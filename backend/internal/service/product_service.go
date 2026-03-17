@@ -21,8 +21,8 @@ type productService struct {
 	inventoryRepo repository.InventoryRepository
 }
 
-func NewProductService(productRepo repository.ProductRepository) ProductService {
-	return &productService{productRepo: productRepo}
+func NewProductService(productRepo repository.ProductRepository, inventoryRepo repository.InventoryRepository) ProductService {
+	return &productService{productRepo: productRepo, inventoryRepo: inventoryRepo}
 }
 
 func (s *productService) Create(req *model.ProductRequest) (*model.Product, error) {
@@ -79,6 +79,15 @@ func (s *productService) Update(id uuid.UUID, req *model.ProductRequest) (*model
 
 	if err := s.productRepo.Update(product); err != nil {
 		return nil, err
+	}
+
+	// Update stock if provided
+	if s.inventoryRepo != nil && req.Stock >= 0 {
+		inventory, err := s.inventoryRepo.FindByProductID(id)
+		if err == nil && inventory != nil {
+			inventory.Quantity = req.Stock
+			s.inventoryRepo.Update(inventory)
+		}
 	}
 
 	return product, nil

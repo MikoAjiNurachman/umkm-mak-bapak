@@ -36,7 +36,7 @@ func main() {
 
 	// Initialize services
 	authService := service.NewAuthService(userRepo)
-	productService := service.NewProductService(productRepo)
+	productService := service.NewProductService(productRepo, inventoryRepo)
 	inventoryService := service.NewInventoryService(inventoryRepo, productRepo)
 	orderService := service.NewOrderService(orderRepo, productRepo, inventoryRepo)
 	reportService := service.NewReportService(orderRepo)
